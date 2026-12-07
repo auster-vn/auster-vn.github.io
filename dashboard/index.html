@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123a35">
+  <meta name="description" content="Explore Chau Phu Tran’s engineering work through an interactive portfolio of public projects, technologies and experience.">
+  <title>Chau Phu Tran | Portfolio dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="data.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+<a class="skip" href="#content" data-t="skip">Skip to report</a>
+<header class="bar"><div class="wrap bar-inner">
+  <a class="brand" href="?view=overview" data-view="overview" aria-label="Portfolio overview"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><span>Chau Phu Tran</span></a>
+  <nav class="nav" aria-label="Report pages"><a href="?view=overview" data-view="overview" data-t="overview">Overview</a><a href="?view=projects" data-view="projects" data-t="explorer">Project explorer</a><a href="?view=background" data-view="background" data-t="background">Background</a></nav>
+  <div class="nav-end"><div class="language" role="group" aria-label="Language"><button lang="en" data-lang="en">EN</button><button lang="vi" data-lang="vi">VI</button></div><a class="github" href="https://github.com/auster-vn">GitHub ↗</a></div>
+</div></header>
+<main id="content" class="wrap" tabindex="-1">
+<section class="hero" aria-labelledby="name">
+  <div class="hero-copy"><p class="eyebrow" data-t="discipline">Data engineering &amp; applied AI</p><h1 id="name">Chau Phu Tran</h1>
+  <p data-t="intro">I build data products in Vietnam, from salary benchmarks and local weather maps to search systems that explain their answers.</p>
+  <a href="?view=background" data-view="background" class="hero-link"><span data-t="myBackground">My background</span> <span aria-hidden="true">→</span></a></div>
+  <div class="hero-art" aria-hidden="true"><div class="mesh"></div><div class="rings"><i></i><i></i><i></i><i></i></div><div class="portrait"><img src="../assets/images/photo.png" width="240" height="360" alt=""></div></div>
+</section>
+<noscript><p>The interactive report needs JavaScript. Browse <a href="https://github.com/auster-vn?tab=repositories">the repositories</a> or read <a href="../">the full portfolio</a>.</p></noscript>
+<section id="report" aria-label="Portfolio data">
+  <div class="filters"><label><span data-t="domain">Domain</span><select id="domain"></select></label><label><span data-t="capability">Capability</span><select id="capability"></select></label><label><span data-t="technology">Technology</span><select id="technology"></select></label><label class="switch"><input type="checkbox" id="demo"><span data-t="demosOnly">With demo</span></label><button id="reset" class="quiet" data-t="reset">Reset</button></div>
+  <div id="overviewPage">
+    <div class="metrics" id="metrics" aria-label="Portfolio metrics"></div>
+    <div class="charts">
+      <section class="panel"><div class="panel-head"><div><h2 data-t="coverage">Engineering capabilities</h2><p data-t="coverageNote">Projects using each capability. Select a bar to filter.</p></div></div><div id="capChart" class="bars"></div></section>
+      <section class="panel"><div class="panel-head"><div><h2 data-t="mix">Project mix</h2><p data-t="mixNote">Share of the selection by application domain.</p></div></div><div class="mix"><div id="donut" class="donut"></div><div id="legend" class="legend"></div></div></section>
+    </div>
+  </div>
+  <section id="directory" class="panel directory">
+    <div class="panel-head"><div><h2 id="directoryHeading">Project explorer</h2><p id="directoryCount" aria-live="polite"></p></div><a class="pill-link" id="viewAll" href="?view=projects" data-view="projects"><span data-t="viewAll">View all</span> <span aria-hidden="true">→</span></a></div>
+    <label id="searchWrap" class="search" hidden><span data-t="search">Search projects</span><input id="search" type="search" autocomplete="off" maxlength="120"></label>
+    <div id="projectList" class="project-list"></div>
+  </section>
+</section>
+<section id="backgroundPage" hidden>
+  <div class="career-grid"><section class="panel"><div class="panel-head"><div><h2 data-t="experience">Experience</h2><p data-t="experienceNote">Applied work in data engineering and machine learning.</p></div></div><div class="timeline">
+    <article><time data-t="ssDate">Jun – Nov 2026</time><h3>Simpson Strong-Tie Vietnam</h3><strong data-t="ssRole">AI Intern</strong><p data-t="ssText">Worked on computer vision for structural drawings, retrieval for engineering questions and containerized ML services.</p></article>
+    <article><time data-t="dizDate">Mar – Jun 2025</time><h3>Dizim AI</h3><strong data-t="dizRole">Data Engineer &amp; AI Engineer Intern</strong><p data-t="dizText">Prepared media datasets, automated ELT workflows and packaged model-serving APIs with FastAPI and Docker.</p></article></div></section>
+    <section class="panel education"><div class="panel-head"><h2 data-t="education">Education</h2></div><div class="education-content"><p class="eyebrow">VNUHCM · HCMUS</p><h3 data-t="degree">Mathematics &amp; Computer Science</h3><p data-t="school">University of Science, Vietnam National University Ho Chi Minh City. Data science specialization with coursework in probability, statistics and machine learning.</p><a class="inline" href="../" data-t="fullPortfolio">Full portfolio ↗</a></div></section></div>
+</section>
+<footer><span data-t="footer">Counts are calculated from the public projects indexed in this portfolio.</span><a href="https://github.com/auster-vn?tab=repositories" data-t="allRepos">All repositories ↗</a></footer>
+</main>
+<dialog id="projectDialog" aria-labelledby="detailName"><div class="dialog-top"><span class="eyebrow" data-t="projectDetail">Project detail</span><button id="close" class="close" aria-label="Close">×</button></div><h2 id="detailName"></h2><p id="detailSummary"></p><div id="detailSkills" class="tags"></div><p id="detailBody"></p><div class="detail-links" id="detailLinks"></div></dialog>
+</body></html>
