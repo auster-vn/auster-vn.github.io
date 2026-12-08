@@ -1,6 +1,7 @@
 // The report indexes selected technologies and capabilities for each published project.
 const PORTFOLIO = {
   domains: {
+    mobility: {en:"Urban mobility",vi:"Giao thông đô thị",color:"#a5583c"},
     careers: {en:"Careers",vi:"Nghề nghiệp",color:"#176c60"},
     weather: {en:"Weather",vi:"Thời tiết",color:"#4387b0"},
     health: {en:"Health",vi:"Sức khỏe",color:"#c68140"},
@@ -20,6 +21,10 @@ const PORTFOLIO = {
      summary:["Compare skills and pay across Vietnamese tech job listings.","So sánh kỹ năng và mức lương giữa các tin tuyển dụng công nghệ ở Việt Nam."],
      detail:["Normalizes job titles, skills and disclosed salaries before building market tables and salary estimates. On a fixed TopCV holdout of 69 rows, the model recorded 11.88% mean absolute percentage error against 19.27% for the training-median baseline.","Chuẩn hóa chức danh, kỹ năng và mức lương trước khi lập bảng phân tích và ước tính lương. Trên 69 mẫu kiểm thử TopCV cố định, mô hình đạt MAPE 11,88%, so với 19,27% của phương pháp dùng trung vị tập huấn luyện."],
      source:"blob/main/docs/completion_audit.md",sourceLabel:["Read the evaluation","Xem báo cáo đánh giá"]},
+    {id:"zonecast",name:"ZoneCast NYC",domain:"mobility",demo:"https://zonecast-nyc.vercel.app/",
+     skills:["pipelines","analytics","serving","ml","spatial"],tech:["Python","LightGBM","PyTorch","SQLite"],
+     summary:["Explore hourly yellow taxi pickup forecasts across 262 New York City zones.","Khám phá dự báo số lượt đón taxi vàng theo giờ tại 262 vùng ở thành phố New York."],
+     detail:["Replay 31 days in October 2026. Compare the seasonal median and its 80% prediction interval with actual pickups for any zone. The paper examines why citywide coverage can hide larger errors at airports.","Chọn một trong 31 ngày của tháng 10/2026 để đối chiếu số lượt đón thực tế với dự báo trung vị và khoảng dự báo 80% ở từng vùng. Bài nghiên cứu phân tích vì sao độ phủ toàn thành phố có thể che khuất sai số lớn tại các sân bay."]},
     {id:"geoweather",name:"GeoWeather",domain:"weather",repo:"geoWeather",demo:"https://geo-test-web-ten.vercel.app/",skills:["pipelines","analytics","serving","streaming","spatial"],tech:["Python","FastAPI","PostGIS","TimescaleDB","H3","Kafka","MapLibre GL"],
      summary:["Explore local weather on a map and ask questions in Vietnamese.","Khám phá thời tiết trên bản đồ và đặt câu hỏi bằng tiếng Việt."],
      detail:["Weather lookups calculate H3 cells at resolutions 4 and 7. The streaming job groups observations into hourly windows by resolution-4 cell, and the map receives updates over WebSockets.","API tính ô H3 ở độ phân giải 4 và 7. Tác vụ streaming gom quan trắc theo giờ vào ô cấp 4, còn bản đồ nhận cập nhật qua WebSocket."],

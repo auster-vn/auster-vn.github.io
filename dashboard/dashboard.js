@@ -9,14 +9,14 @@ const copy={
   allDomains:["All domains","Mọi lĩnh vực"],allSkills:["All capabilities","Mọi năng lực"],allTech:["All technologies","Mọi công nghệ"],
   coverage:["Engineering capabilities","Năng lực kỹ thuật"],coverageNote:["Projects using each capability. Select a bar to filter.","Số dự án áp dụng từng năng lực. Chọn thanh để lọc."],
   mix:["Project mix","Cơ cấu dự án"],mixNote:["Share of the selection by application domain.","Tỷ trọng dự án đang chọn theo lĩnh vực ứng dụng."],
-  repos:["Public projects","Dự án công khai"],stack:["Indexed technologies","Công nghệ trong danh mục"],demos:["Linked demos","Demo được liên kết"],
+  repos:["Portfolio projects","Dự án trong portfolio"],stack:["Indexed technologies","Công nghệ trong danh mục"],demos:["Linked demos","Demo được liên kết"],
   projects:["projects","dự án"],project:["project","dự án"],viewAll:["View all","Xem tất cả"],search:["Search projects","Tìm dự án"],placeholder:["Name or technology…","Tên hoặc công nghệ…"],
   empty:["No projects match these filters.","Không có dự án khớp các bộ lọc."],clear:["Clear filters","Xóa bộ lọc"],featured:["Project index","Danh mục dự án"],
   experience:["Experience","Kinh nghiệm"],experienceNote:["Applied work in data engineering and machine learning.","Kinh nghiệm thực tế trong kỹ thuật dữ liệu và học máy."],
   ssDate:["Jun – Nov 2026","06 – 11/2026"],ssRole:["AI Intern","Thực tập sinh AI"],ssText:["Worked on computer vision for structural drawings, retrieval for engineering questions and containerized ML services.","Ứng dụng thị giác máy tính cho bản vẽ kết cấu, truy xuất thông tin kỹ thuật và đóng gói dịch vụ học máy."],
   dizDate:["Mar – Jun 2025","03 – 06/2025"],dizRole:["Data Engineer & AI Engineer Intern","Thực tập sinh kỹ thuật dữ liệu và AI"],dizText:["Prepared media datasets, automated ELT workflows and packaged model-serving APIs with FastAPI and Docker.","Chuẩn bị dữ liệu đa phương tiện, tự động hóa ELT và đóng gói API phục vụ mô hình với FastAPI và Docker."],
   education:["Education","Học vấn"],degree:["Mathematics & Computer Science","Toán & Khoa học máy tính"],school:["University of Science, Vietnam National University Ho Chi Minh City. Data science specialization with coursework in probability, statistics and machine learning.","Trường Đại học Khoa học Tự nhiên, ĐHQG TP.HCM. Chuyên ngành Khoa học dữ liệu, với các học phần xác suất, thống kê và học máy."],fullPortfolio:["Full portfolio ↗","Portfolio đầy đủ ↗"],
-  footer:["Counts are calculated from the public projects indexed in this portfolio.","Các số liệu được tính từ những dự án công khai trong danh mục này."],allRepos:["All repositories ↗","Tất cả kho mã ↗"],
+  footer:["Counts are calculated from the projects indexed in this portfolio.","Các số liệu được tính từ những dự án trong danh mục này."],allRepos:["All repositories ↗","Tất cả kho mã ↗"],
   projectDetail:["Project detail","Chi tiết dự án"],source:["Source code ↗","Mã nguồn ↗"],live:["Open demo ↗","Mở demo ↗"],close:["Close","Đóng"],
   pages:["Report pages","Các trang báo cáo"],metrics:["Portfolio metrics","Chỉ số danh mục"]
 };
@@ -115,8 +115,11 @@ function restoreChartFocus(id,key,value){byId(id).querySelector('[data-'+key+'="
 function showProject(p,button){
   const dlg=byId("projectDialog");opener=button;byId("detailName").textContent=p.name;byId("detailSummary").textContent=tr(p.summary);byId("detailBody").textContent=tr(p.detail);
   byId("detailSkills").replaceChildren(...p.tech.map(s=>el("span","",s)));
-  const href="https://github.com/auster-vn/"+p.repo;
-  const links=[[t("source"),href]];if(p.demo)links.push([t("live"),p.demo]);if(p.source)links.push([tr(p.sourceLabel)+" ↗",href+"/"+p.source]);
+  const href=p.repo ? "https://github.com/auster-vn/"+p.repo : null;
+  const links=[];
+  if(href) links.push([t("source"),href]);
+  if(p.demo) links.push([t("live"),p.demo]);
+  if(href && p.source) links.push([tr(p.sourceLabel)+" ↗",href+"/"+p.source]);
   byId("detailLinks").replaceChildren(...links.map(([name,url])=>{const a=el("a","",name);a.href=url;return a}));
   if(!dlg.open)dlg.showModal();byId("close").focus();
 }
