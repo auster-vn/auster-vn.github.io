@@ -2,6 +2,7 @@
 const PORTFOLIO = {
   domains: {
     mobility: {en:"Urban mobility",vi:"Giao thông đô thị",color:"#a5583c"},
+    reliability: {en:"Data reliability",vi:"Độ tin cậy dữ liệu",color:"#554ba1"},
     careers: {en:"Careers",vi:"Nghề nghiệp",color:"#176c60"},
     weather: {en:"Weather",vi:"Thời tiết",color:"#4387b0"},
     health: {en:"Health",vi:"Sức khỏe",color:"#c68140"},
@@ -25,6 +26,10 @@ const PORTFOLIO = {
      skills:["pipelines","analytics","serving","ml","spatial"],tech:["Python","LightGBM","PyTorch","SQLite"],
      summary:["Explore hourly yellow taxi pickup forecasts across 262 New York City zones.","Khám phá dự báo số lượt đón taxi vàng theo giờ tại 262 vùng ở thành phố New York."],
      detail:["Replay 31 days in October 2026. Compare the seasonal median and its 80% prediction interval with actual pickups for any zone. The paper examines why citywide coverage can hide larger errors at airports.","Chọn một trong 31 ngày của tháng 10/2026 để đối chiếu số lượt đón thực tế với dự báo trung vị và khoảng dự báo 80% ở từng vùng. Bài nghiên cứu phân tích vì sao độ phủ toàn thành phố có thể che khuất sai số lớn tại các sân bay."]},
+    {id:"strata-replay",name:"Strata Replay",domain:"reliability",demo:"https://strata-replay.vercel.app/",
+     skills:["pipelines","analytics","ml"],tech:["Python","SQLite","NumPy","scikit-learn"],
+     summary:["Trace a fault through a SQL warehouse and inspect the evidence for each repair.","Lần theo lỗi qua các bảng SQL và xem bằng chứng xác minh từng lần sửa."],
+     detail:["Explore 848 replay cases from New York flight data and 644 from Chicago bike-share data. In Chicago, the duplicate-key rule repaired 148 of 456 eligible single-root faults. Adding daily source totals in a separate exploratory test raised that count to 310.","Khám phá 848 ca thử trên dữ liệu chuyến bay New York và 644 ca trên dữ liệu xe đạp công cộng Chicago. Tại Chicago, quy tắc phát hiện trùng khóa sửa được 148 trong 456 ca đủ điều kiện có một nguồn lỗi. Trong thử nghiệm thăm dò riêng, đối soát thêm số liệu nguồn theo ngày nâng số ca sửa được lên 310."]},
     {id:"geoweather",name:"GeoWeather",domain:"weather",repo:"geoWeather",demo:"https://geo-test-web-ten.vercel.app/",skills:["pipelines","analytics","serving","streaming","spatial"],tech:["Python","FastAPI","PostGIS","TimescaleDB","H3","Kafka","MapLibre GL"],
      summary:["Explore local weather on a map and ask questions in Vietnamese.","Khám phá thời tiết trên bản đồ và đặt câu hỏi bằng tiếng Việt."],
      detail:["Weather lookups calculate H3 cells at resolutions 4 and 7. The streaming job groups observations into hourly windows by resolution-4 cell, and the map receives updates over WebSockets.","API tính ô H3 ở độ phân giải 4 và 7. Tác vụ streaming gom quan trắc theo giờ vào ô cấp 4, còn bản đồ nhận cập nhật qua WebSocket."],
