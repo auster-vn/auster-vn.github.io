@@ -20,7 +20,15 @@ const PORTFOLIO = {
   projects: [
     {id:"jobradar",name:"JobRadar VN",domain:"careers",repo:"JobRadar",demo:"https://jobsradar.cv/",skills:["pipelines","analytics","ml","serving"],tech:["Python","FastAPI","PostgreSQL","dbt","XGBoost","MLflow","Next.js"],
      summary:["Compare skills and pay across Vietnamese tech job listings.","So sánh kỹ năng và mức lương giữa các tin tuyển dụng công nghệ ở Việt Nam."],
-     detail:["Normalizes job titles, skills and disclosed salaries before building market tables and salary estimates. On a fixed TopCV holdout of 69 rows, the model recorded 11.88% mean absolute percentage error against 19.27% for the training-median baseline.","Chuẩn hóa chức danh, kỹ năng và mức lương trước khi lập bảng phân tích và ước tính lương. Trên 69 mẫu kiểm thử TopCV cố định, mô hình đạt MAPE 11,88%, so với 19,27% của phương pháp dùng trung vị tập huấn luyện."],
+     detail:["The pipeline standardizes job titles, skills and published salaries. The salary model was evaluated on 69 held-out TopCV listings.","Pipeline chuẩn hóa chức danh, kỹ năng và mức lương công bố. Mô hình dự đoán lương được kiểm thử trên 69 tin TopCV dành riêng cho đánh giá."],
+     result:{
+       label:["Mean absolute percentage error","Sai số phần trăm tuyệt đối trung bình"],
+       unit:"percent",
+       comparisons:[
+         {label:["Salary model","Mô hình lương"],value:11.88},
+         {label:["Training median","Trung vị tập huấn luyện"],value:19.27}
+       ]
+     },
      source:"blob/main/docs/completion_audit.md",sourceLabel:["Read the evaluation","Xem báo cáo đánh giá"]},
     {id:"zonecast",name:"ZoneCast NYC",domain:"mobility",demo:"https://zonecastnyc.tcpaper.cv/",
      skills:["pipelines","analytics","serving","ml","spatial"],tech:["Python","LightGBM","PyTorch","SQLite"],
@@ -29,7 +37,15 @@ const PORTFOLIO = {
     {id:"strata-replay",name:"Strata Replay",domain:"reliability",demo:"https://strata.tcpaper.cv/",
      skills:["pipelines","analytics","ml"],tech:["Python","SQLite","NumPy","scikit-learn"],
      summary:["Trace a fault through a SQL warehouse and inspect the evidence for each repair.","Lần theo lỗi qua các bảng SQL và xem bằng chứng xác minh từng lần sửa."],
-     detail:["Explore 848 replay cases from New York flight data and 644 from Chicago bike-share data. In Chicago, the duplicate-key rule repaired 148 of 456 eligible single-root faults. Adding daily source totals in a separate exploratory test raised that count to 310.","Khám phá 848 ca thử trên dữ liệu chuyến bay New York và 644 ca trên dữ liệu xe đạp công cộng Chicago. Tại Chicago, quy tắc phát hiện trùng khóa sửa được 148 trong 456 ca đủ điều kiện có một nguồn lỗi. Trong thử nghiệm thăm dò riêng, đối soát thêm số liệu nguồn theo ngày nâng số ca sửa được lên 310."]},
+     detail:["The study covers 848 New York flight cases and 644 Chicago bike-share cases. An exploratory test added daily source totals to the duplicate-key rule.","Nghiên cứu gồm 848 ca trên dữ liệu chuyến bay New York và 644 ca trên dữ liệu xe đạp Chicago. Thử nghiệm thăm dò bổ sung đối soát dữ liệu nguồn theo ngày vào quy tắc phát hiện trùng khóa."],
+     result:{
+       label:["Chicago single-root faults repaired","Số ca sửa được tại Chicago với một nguồn lỗi"],
+       denominator:456,
+       comparisons:[
+         {label:["Key rule","Trùng khóa"],value:148},
+         {label:["With source totals","Thêm đối soát"],value:310}
+       ]
+     }},
     {id:"geoweather",name:"GeoWeather",domain:"weather",repo:"geoWeather",demo:"https://geoweather.cv/",skills:["pipelines","analytics","serving","streaming","spatial"],tech:["Python","FastAPI","PostGIS","TimescaleDB","H3","Kafka","MapLibre GL"],
      summary:["Explore local weather on a map and ask questions in Vietnamese.","Khám phá thời tiết trên bản đồ và đặt câu hỏi bằng tiếng Việt."],
      detail:["Weather lookups calculate H3 cells at resolutions 4 and 7. The streaming job groups observations into hourly windows by resolution-4 cell, and the map receives updates over WebSockets.","API tính ô H3 ở độ phân giải 4 và 7. Tác vụ streaming gom quan trắc theo giờ vào ô cấp 4, còn bản đồ nhận cập nhật qua WebSocket."],
