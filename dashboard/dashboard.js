@@ -8,7 +8,10 @@ const copy={
   filters:["Filters","Bộ lọc"],  domain:["Domain","Lĩnh vực"],capability:["Capability","Năng lực"],technology:["Technology","Công nghệ"],demosOnly:["With demo","Có demo"],reset:["Reset","Đặt lại"],
   allDomains:["All domains","Mọi lĩnh vực"],allSkills:["All capabilities","Mọi năng lực"],allTech:["All technologies","Mọi công nghệ"],
   coverage:["Projects by capability","Năng lực theo dự án"],
-  coverageNote:["Select a skill to filter or a project to see its results.","Chọn năng lực để lọc hoặc chọn dự án để xem kết quả."],
+  coverageNote:["Filter by column or select a project to see its results.","Lọc theo cột hoặc chọn dự án để xem kết quả."],
+  compare:["Compare projects","So sánh dự án"],firstProject:["First project","Dự án thứ nhất"],secondProject:["Second project","Dự án thứ hai"],
+  sharedTools:["Shared technologies","Công nghệ dùng chung"],differentTools:["Unique to each project","Công nghệ riêng"],
+  noTools:["None","Không có"],
   mix:["Projects by domain","Dự án theo lĩnh vực"],stack:["technologies","công nghệ"],demos:["demos","demo"],demo:["demo","demo"],
   projects:["projects","dự án"],project:["project","dự án"],column:["Project","Dự án"],details:["Details","Chi tiết"],
   search:["Search projects","Tìm dự án"],placeholder:["Name or technology…","Tên hoặc công nghệ…"],
@@ -74,6 +77,7 @@ function setLanguage(){
   for(const node of document.querySelectorAll("[data-t]"))node.textContent=t(node.dataset.t);
   byId("close").setAttribute("aria-label",t("close"));byId("metrics").setAttribute("aria-label",t("metrics"));document.querySelector(".nav").setAttribute("aria-label",t("pages"));
   byId("search").placeholder=t("placeholder");
+  byId("exitPair").setAttribute("aria-label",t("close"));
   document.querySelector(".side").setAttribute("aria-label", t("projectDetail"));
   document.querySelector(".brand").setAttribute("aria-label", "Chau Phu Tran, " + t("overview"));
   byId("report").setAttribute("aria-label", t("metrics"));
@@ -220,6 +224,8 @@ function drawMatrix(rows) {
   head.replaceChildren(el("div", "column-title", t("column")));
   list.replaceChildren();
   const selected = rows.find(p => p.id === state.project) || rows[0];
+  byId("compare").disabled = rows.length < 2;
+  byId("compare").onclick = () => openPair(rows, selected);
   byId("selectionCount").textContent = rows.length + " / " + projects.length + " " + t("projects");
   describe(selected);
   for (const [key, en, vi, color, code] of columns) {
@@ -271,6 +277,62 @@ function drawMatrix(rows) {
   }
   drawMix(rows);
 }
+function openPair(rows, first) {
+  const fields = [byId("leftProject"), byId("rightProject")];
+  for (const field of fields) {
+    field.replaceChildren(...rows.map(p => new Option(p.name, p.id)));
+    field.onchange = updatePair;
+  }
+  fields[0].value = first.id;
+  fields[1].value = rows.find(p => p !== first).id;
+  updatePair();
+  byId("pair").showModal();
+}
+function updatePair() {
+  const fields = [byId("leftProject"), byId("rightProject")];
+  const pair = fields.map(field => projects.find(p => p.id === field.value));
+  fields.forEach((field,i) => {
+    for (const option of field.options) option.disabled = option.value === pair[1-i].id;
+  });
+  const report = byId("pairReport");
+  const overview = el("div","pair-fields");
+  for (const p of pair) overview.append(el("p","",tr(p.summary)));
+  const table = el("table","pair-table");
+  const header = table.createTHead().insertRow();
+  for (const label of [t("capability"),...pair.map(p=>p.name)]) {
+    const th=el("th","",label);
+    th.scope="col";
+    header.append(th);
+  }
+  const body=table.createTBody();
+  for (const [key,,,color] of columns) {
+    if (!pair.some(p=>p.skills.includes(key))) continue;
+    const row=body.insertRow();
+    const heading=el("th","",tr(skills[key]));
+    heading.scope="row";
+    row.append(heading);
+    for (const p of pair) {
+      const cell=row.insertCell();
+      const used=p.skills.includes(key);
+      const marker=el("span",used?"used":"unused");
+      marker.style.setProperty("--tone",color);
+      cell.append(marker,el("span","sr-count",used?tr(["Yes","Có"]):tr(["No","Không"])));
+    }
+  }
+  const shared=pair[0].tech.filter(tool=>pair[1].tech.includes(tool));
+  const different=el("div","pair-fields");
+  const links=el("div","pair-fields");
+  for (const p of pair) {
+    different.append(el("p","",p.tech.filter(x=>!shared.includes(x)).join(", ")||t("noTools")));
+    const actions=projectLinks(p);
+    actions.setAttribute("role","group");
+    actions.setAttribute("aria-label",p.name);
+    links.append(actions);
+  }
+  report.replaceChildren(overview,table,el("h3","",t("sharedTools")),el("p","",shared.join(", ")||t("noTools")),
+    el("h3","",t("differentTools")),different,links);
+}
+byId("exitPair").onclick=()=>byId("pair").close();
 function showProject(p, button) {
   const dlg = byId("projectDialog");
   opener = button;
@@ -353,7 +415,7 @@ dialog.addEventListener("close",()=>{if(opener?.isConnected)opener.focus({preven
 narrow.addEventListener("change", () => {
   if (state.view === "overview") drawMatrix(selectRows(state));
 });
-window.addEventListener("popstate",()=>{if(dialog.open)dialog.close();state=readState();render()});
+window.addEventListener("popstate",()=>{if(dialog.open)dialog.close();if(byId("pair").open)byId("pair").close();state=readState();render()});
 render();
 if (state.project && narrow.matches && state.view === "overview") {
   byId("matrixRows").querySelector('[data-project="' + state.project + '"]')?.click();

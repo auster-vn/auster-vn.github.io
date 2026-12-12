@@ -7,9 +7,9 @@
   <meta name="description" content="Explore Chau Phu Tran’s engineering work through an interactive portfolio of projects, technologies and experience.">
   <title>Chau Phu Tran | Portfolio dashboard</title>
   <link rel="preload" as="font" href="../assets/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="dashboard.css?v=66bb6cb5448d">
+  <link rel="stylesheet" href="dashboard.css?v=d73d104b9b13">
   <script defer src="data.js?v=9265dc692059"></script>
-  <script defer src="dashboard.js?v=192404936bab"></script>
+  <script defer src="dashboard.js?v=419ebb37ef24"></script>
 </head>
 <body>
 <a class="skip" href="#content" data-t="skip">Skip to report</a>
@@ -20,7 +20,7 @@
 </div></header>
 <main id="content" class="wrap" tabindex="-1">
 <section class="hero" aria-labelledby="name">
-  <img src="../assets/images/photo.png" alt="" width="240" height="360">
+  <img src="../assets/images/photo.png" alt="" width="240" height="360" fetchpriority="high">
   <div class="hero-copy">
     <h1 id="name" data-t="discipline">Data engineering &amp; applied AI</h1>
     <p data-t="intro"></p>
@@ -42,8 +42,9 @@
       <div class="panel-head">
         <div><h2 id="mapTitle" data-t="coverage">Project capabilities</h2>
         <p id="mapNote" data-t="coverageNote"></p></div>
-        <span id="selectionCount" role="status"></span>
+        <button id="compare" aria-haspopup="dialog" data-t="compare">Compare projects</button>
       </div>
+      <span id="selectionCount" class="sr-count" role="status"></span>
       <div id="capChart" class="matrix-head" role="group" aria-labelledby="mapTitle"></div>
       <div id="matrixRows" class="matrix-rows" aria-describedby="mapNote"></div>
     </section>
@@ -73,4 +74,15 @@
 <footer><a href="../" data-t="fullPortfolio">Full portfolio</a><span data-t="footer">Counts are calculated from the projects indexed in this portfolio.</span><a href="https://github.com/auster-vn?tab=repositories" data-t="allRepos">All repositories</a></footer>
 </main>
 <dialog id="projectDialog" aria-labelledby="detailName"><div class="dialog-top"><span data-t="projectDetail">Project detail</span><button id="close" class="close" aria-label="Close">×</button></div><h2 id="detailName"></h2><p id="detailSummary"></p><div id="detailResult"></div><p id="detailCapabilities" class="skill-list"></p><div id="detailSkills" class="tags"></div><p id="detailBody"></p><div class="detail-links" id="detailLinks"></div></dialog>
+<dialog id="pair" aria-labelledby="pairTitle">
+  <div class="dialog-top">
+    <h2 id="pairTitle" data-t="compare">Compare projects</h2>
+    <button id="exitPair" class="close" aria-label="Close">×</button>
+  </div>
+  <div class="pair-fields">
+    <label><span data-t="firstProject">First project</span><select id="leftProject"></select></label>
+    <label><span data-t="secondProject">Second project</span><select id="rightProject"></select></label>
+  </div>
+  <div id="pairReport" aria-live="polite"></div>
+</dialog>
 </body></html>
