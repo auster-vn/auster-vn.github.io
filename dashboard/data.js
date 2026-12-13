@@ -22,7 +22,8 @@ const PORTFOLIO = {
      summary:["Compare skills and pay across Vietnamese tech job listings.","So sánh kỹ năng và mức lương giữa các tin tuyển dụng công nghệ ở Việt Nam."],
      detail:["The pipeline standardizes job titles, skills and published salaries. The salary model was evaluated on 69 held-out TopCV listings.","Pipeline chuẩn hóa chức danh, kỹ năng và mức lương công bố. Mô hình dự đoán lương được kiểm thử trên 69 tin TopCV dành riêng cho đánh giá."],
      result:{
-       label:["Mean absolute percentage error","Sai số phần trăm tuyệt đối trung bình"],
+       label:["Salary prediction error (MAPE)","Sai số dự báo lương (MAPE)"],
+       note:["Lower error is better.","Sai số càng thấp càng tốt."],
        unit:"percent",
        comparisons:[
          {label:["Salary model","Mô hình lương"],value:11.88},
@@ -31,15 +32,18 @@ const PORTFOLIO = {
      },
      source:"blob/main/docs/completion_audit.md",sourceLabel:["Read the evaluation","Xem báo cáo đánh giá"]},
     {id:"zonecast",name:"ZoneCast NYC",domain:"mobility",demo:"https://zonecastnyc.tcpaper.cv/",
+     paper:"paper/zonecast.pdf",study:"#evaluation",
      skills:["pipelines","analytics","serving","ml","spatial"],tech:["Python","LightGBM","PyTorch","SQLite"],
      summary:["Explore hourly yellow taxi pickup forecasts across 262 New York City zones.","Khám phá dự báo số lượt đón taxi vàng theo giờ tại 262 vùng ở thành phố New York."],
      detail:["Replay 31 days in October 2026. Compare the seasonal median and its 80% prediction interval with actual pickups for any zone. The paper examines why citywide coverage can hide larger errors at airports.","Chọn một trong 31 ngày của tháng 10/2026 để đối chiếu số lượt đón thực tế với dự báo trung vị và khoảng dự báo 80% ở từng vùng. Bài nghiên cứu phân tích vì sao độ phủ toàn thành phố có thể che khuất sai số lớn tại các sân bay."]},
     {id:"strata-replay",name:"Strata Replay",domain:"reliability",demo:"https://strata.tcpaper.cv/",
+     paper:"strata-replay.pdf",study:"divvy.html",
      skills:["pipelines","analytics","ml"],tech:["Python","SQLite","NumPy","scikit-learn"],
      summary:["Trace a fault through a SQL warehouse and inspect the evidence for each repair.","Lần theo lỗi qua các bảng SQL và xem bằng chứng xác minh từng lần sửa."],
      detail:["The study covers 848 New York flight cases and 644 Chicago bike-share cases. An exploratory test added daily source totals to the duplicate-key rule.","Nghiên cứu gồm 848 ca trên dữ liệu chuyến bay New York và 644 ca trên dữ liệu xe đạp Chicago. Thử nghiệm thăm dò bổ sung đối soát dữ liệu nguồn theo ngày vào quy tắc phát hiện trùng khóa."],
      result:{
-       label:["Chicago single-root faults repaired","Số ca sửa được tại Chicago với một nguồn lỗi"],
+       label:["Chicago repairs for single-root faults","Ca sửa thành công ở Chicago với một nguyên nhân lỗi"],
+       note:["Both policies use the same eligible cases.","Hai cách dùng cùng tập ca đủ điều kiện."],
        denominator:456,
        comparisons:[
          {label:["Key rule","Trùng khóa"],value:148},

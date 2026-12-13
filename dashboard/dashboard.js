@@ -1,14 +1,15 @@
 "use strict";
 const {projects,domains,skills}=PORTFOLIO;
+/** @template {string} K @param {K} id */
 const byId=id=>document.getElementById(id);
 const copy={
   skip:["Skip to report","Đến báo cáo"],overview:["Overview","Tổng quan"],explorer:["Project explorer","Danh mục dự án"],background:["Background","Hồ sơ"],
   discipline:["Data engineering & applied AI","Kỹ thuật dữ liệu & AI ứng dụng"],
-  intro:["I build salary prediction tools for JobRadar VN and live weather maps for GeoWeather.","Tôi phát triển mô hình ước tính lương cho JobRadar VN và bản đồ thời tiết trực tuyến cho GeoWeather."],
+  intro:["I built the salary model for JobRadar VN and the weather map for GeoWeather.","Tôi xây dựng mô hình ước tính lương cho JobRadar VN và bản đồ thời tiết cho GeoWeather."],
   filters:["Filters","Bộ lọc"],  domain:["Domain","Lĩnh vực"],capability:["Capability","Năng lực"],technology:["Technology","Công nghệ"],demosOnly:["With demo","Có demo"],reset:["Reset","Đặt lại"],
   allDomains:["All domains","Mọi lĩnh vực"],allSkills:["All capabilities","Mọi năng lực"],allTech:["All technologies","Mọi công nghệ"],
   coverage:["Projects by capability","Năng lực theo dự án"],
-  coverageNote:["Filter by column or select a project to see its results.","Lọc theo cột hoặc chọn dự án để xem kết quả."],
+  coverageNote:["Select a column to filter by skill. Counts show projects using each skill.","Chọn kỹ năng để lọc. Mỗi số cho biết có bao nhiêu dự án dùng kỹ năng đó."],
   compare:["Compare projects","So sánh dự án"],firstProject:["First project","Dự án thứ nhất"],secondProject:["Second project","Dự án thứ hai"],
   sharedTools:["Shared technologies","Công nghệ dùng chung"],differentTools:["Unique to each project","Công nghệ riêng"],
   noTools:["None","Không có"],
@@ -35,7 +36,7 @@ function readState(){
   return {view,project:pick(p.get("project"),projects.map(p=>p.id)),lang:pick(p.get("lang"),["en","vi"],preferred),domain:pick(p.get("domain"),Object.keys(domains)),skill:pick(p.get("skill"),Object.keys(skills)),tech:pick(p.get("tech"),allTech),demo:p.get("demo")==="1",q:view==="projects"?(p.get("q")||"").trimStart().slice(0,120):""};
 }
 let state=readState();
-let opener=null;
+let dialogOpener=null;
 const tr=pair=>pair[state.lang==="vi"?1:0];
 const t=key=>tr(copy[key]);
 function syncedURL(view=state.view){
@@ -67,7 +68,9 @@ function adjust(change,push=false){
 }
 function reset(){adjust({domain:"",skill:"",tech:"",q:"",demo:false})}
 function options(id,choices,first,value){
-  const select=byId(id);select.replaceChildren(new Option(t(first),""));
+  const select=byId(id);
+  if(!(select instanceof HTMLSelectElement))return;
+  select.replaceChildren(new Option(t(first),""));
   for(const [k,label] of choices)select.add(new Option(label,k));
   select.value=value;
 }
@@ -88,12 +91,12 @@ function setLanguage(){
   options("technology",allTech.map(n=>[n,n]),"allTech",state.tech);
 }
 const columns = [
-  ["pipelines", "Pipelines", "Pipeline", "#2862bf", "P"],
-  ["analytics", "Analytics", "Phân tích", "#007d78", "A"],
-  ["ml", "ML & search", "ML & tìm kiếm", "#8560bd", "M"],
-  ["serving", "Delivery", "Triển khai", "#b45921", "D"],
-  ["streaming", "Streaming", "Sự kiện", "#b7446d", "S"],
-  ["spatial", "Spatial", "Không gian", "#4c7930", "G"]
+  ["pipelines", "Pipelines", "Pipeline", "P"],
+  ["analytics", "Analytics", "Phân tích", "A"],
+  ["ml", "ML & search", "ML & tìm kiếm", "M"],
+  ["serving", "Delivery", "Triển khai", "D"],
+  ["streaming", "Streaming", "Sự kiện", "S"],
+  ["spatial", "Spatial", "Không gian", "G"]
 ];
 const narrow = matchMedia("(max-width: 980px)");
 
@@ -159,6 +162,7 @@ function evidence(result) {
     line.append(el("span", "", tr(item.label)), el("b", "", value), bar);
     chart.append(line);
   }
+  if(result.note) chart.append(el("p","evidence-note",tr(result.note)));
   return chart;
 }
 
@@ -170,6 +174,8 @@ function projectLinks(project) {
     links.append(a);
   }
   if (project.demo) addLink(t("live"), project.demo);
+  if (project.study) addLink(project.id==="zonecast"?tr(["Model evaluation","Đánh giá mô hình"]):tr(["Chicago study","Thí nghiệm Chicago"]),new URL(project.study,project.demo).href);
+  if (project.paper) addLink(tr(["Paper (PDF)","Bài báo (PDF)"]),new URL(project.paper,project.demo).href);
   if (project.repo) {
     const repo = "https://github.com/auster-vn/" + project.repo;
     addLink(t("source"), repo);
@@ -178,7 +184,7 @@ function projectLinks(project) {
   return links;
 }
 function tags(project) {
-  return project.tech.map(tech => el("span", "", tech));
+  return [el("span","tech-text",project.tech.join(", "))];
 }
 function describe(project) {
   const panel = byId("selection");
@@ -193,8 +199,8 @@ function describe(project) {
     el("p", "domain-label", domains[project.domain][state.lang]),
     el("h2", "", project.name),
     el("p", "summary", tr(project.summary)),
-    el("p", "detail", tr(project.detail)),
     ...(project.result ? [evidence(project.result)] : []),
+    el("p", "detail", tr(project.detail)),
     stack, projectLinks(project)
   );
 }
@@ -228,14 +234,14 @@ function drawMatrix(rows) {
   byId("compare").onclick = () => openPair(rows, selected);
   byId("selectionCount").textContent = rows.length + " / " + projects.length + " " + t("projects");
   describe(selected);
-  for (const [key, en, vi, color, code] of columns) {
+  for (const [key, en, vi, code] of columns) {
     const count = rows.filter(p => p.skills.includes(key)).length;
     const button = filterButton("skill", key, count, head);
-    button.style.setProperty("--tone", color);
+
     button.title = tr(skills[key]);
-    button.setAttribute("aria-label", tr(skills[key]) + ", " + count);
+    button.setAttribute("aria-description", tr(skills[key]));
     const mark = el("i");
-    mark.style.setProperty("--fill", (rows.length ? 100 * count / rows.length : 0) + "%");
+
     mark.dataset.code = code;
     mark.setAttribute("aria-hidden", "true");
     button.append(mark, el("span", "", tr([en, vi])), el("b", "", count));
@@ -247,11 +253,11 @@ function drawMatrix(rows) {
     row.dataset.project = p.id;
     row.setAttribute("aria-pressed", String(p === selected));
     if (narrow.matches) row.setAttribute("aria-haspopup", "dialog");
-    row.setAttribute("aria-label", p.name + ", " + p.skills.map(k => tr(skills[k])).join(", "));
+    row.setAttribute("aria-description", p.skills.map(k => tr(skills[k])).join(", "));
     row.append(el("span", "row-name", p.name));
-    for (const [key, , , color, code] of columns) {
+    for (const [key, , , code] of columns) {
       const cell = el("i", p.skills.includes(key) ? "used" : "unused");
-      cell.style.setProperty("--tone", color);
+
       cell.dataset.code = code;
       cell.setAttribute("aria-hidden", "true");
       cell.title = p.skills.includes(key) ? tr(skills[key]) : "";
@@ -259,8 +265,6 @@ function drawMatrix(rows) {
     }
     if (rows.length <= 4) {
       const summary = el("span", "row-summary", tr(p.summary));
-      summary.id = "summary-" + p.id;
-      row.setAttribute("aria-describedby", summary.id);
       row.append(summary);
     }
     row.onclick = () => selectProject(p, row);
@@ -305,7 +309,7 @@ function updatePair() {
     header.append(th);
   }
   const body=table.createTBody();
-  for (const [key,,,color] of columns) {
+  for (const [key] of columns) {
     if (!pair.some(p=>p.skills.includes(key))) continue;
     const row=body.insertRow();
     const heading=el("th","",tr(skills[key]));
@@ -315,7 +319,7 @@ function updatePair() {
       const cell=row.insertCell();
       const used=p.skills.includes(key);
       const marker=el("span",used?"used":"unused");
-      marker.style.setProperty("--tone",color);
+
       cell.append(marker,el("span","sr-count",used?tr(["Yes","Có"]):tr(["No","Không"])));
     }
   }
@@ -335,7 +339,7 @@ function updatePair() {
 byId("exitPair").onclick=()=>byId("pair").close();
 function showProject(p, button) {
   const dlg = byId("projectDialog");
-  opener = button;
+  dialogOpener = button;
   byId("detailName").textContent = p.name;
   byId("detailSummary").textContent = tr(p.summary);
   byId("detailBody").textContent = tr(p.detail);
@@ -361,9 +365,7 @@ function renderRows(rows) {
     const desc = el("span", "project-copy");
     desc.append(el("strong", "", p.name), el("span", "", tr(p.summary)));
     const domain = el("span", "project-domain");
-    const dot = el("i", "dot");
-    dot.style.backgroundColor = domains[p.domain].color;
-    domain.append(dot, el("span", "", domains[p.domain][state.lang]));
+    domain.textContent=domains[p.domain][state.lang];
     b.append(desc, domain, el("span", "project-tech", p.tech.slice(0,3).join(", ")), el("span", "open-detail", t("details")));
     b.onclick = () => showProject(p, b);
     list.append(b);
@@ -371,7 +373,7 @@ function renderRows(rows) {
 }
 function updateNavigation() {
   for (const a of document.querySelectorAll("[data-view]")) {
-    a.href = syncedURL(a.dataset.view);
+    a.href = syncedURL(a.dataset.view).href;
     if (a.closest("nav") && a.dataset.view === state.view) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   }
@@ -406,17 +408,23 @@ function render(){
 }
 for(const a of document.querySelectorAll("[data-view]"))a.addEventListener("click",e=>{if(e.button||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;e.preventDefault();adjust({view:a.dataset.view},true)});
 for(const b of document.querySelectorAll("[data-lang]"))b.onclick=()=>{try{localStorage.setItem("cpt-dash-lang",b.dataset.lang)}catch{}adjust({lang:b.dataset.lang})};
-for(const [id,key] of [["domain","domain"],["capability","skill"],["technology","tech"]])byId(id).onchange=e=>adjust({[key]:e.target.value});
-byId("demo").onchange=e=>adjust({demo:e.target.checked});byId("reset").onclick=reset;byId("search").oninput=e=>adjust({q:e.target.value.slice(0,120)});
+for(const [id,key] of [["domain","domain"],["capability","skill"],["technology","tech"]]){
+  const select=byId(id);
+  if(select instanceof HTMLSelectElement)select.onchange=()=>adjust({[key]:select.value});
+}
+byId("demo").onchange=()=>adjust({demo:byId("demo").checked});
+byId("reset").onclick=reset;
+byId("search").oninput=()=>adjust({q:byId("search").value.slice(0,120)});
 const dialog=byId("projectDialog");
 byId("close").onclick=()=>dialog.close();
 dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
-dialog.addEventListener("close",()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null});
+dialog.addEventListener("close",()=>{if(dialogOpener?.isConnected)dialogOpener.focus({preventScroll:true});dialogOpener=null});
 narrow.addEventListener("change", () => {
   if (state.view === "overview") drawMatrix(selectRows(state));
 });
 window.addEventListener("popstate",()=>{if(dialog.open)dialog.close();if(byId("pair").open)byId("pair").close();state=readState();render()});
 render();
 if (state.project && narrow.matches && state.view === "overview") {
-  byId("matrixRows").querySelector('[data-project="' + state.project + '"]')?.click();
+  const target=byId("matrixRows").querySelector('[data-project="' + state.project + '"]');
+  if(target instanceof HTMLButtonElement)target.click();
 }
